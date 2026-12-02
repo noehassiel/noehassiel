@@ -2171,8 +2171,7 @@ html.os1-quick .os1-quick-ring {
 }
 
 .os1[data-state="DOCKED"] #wrap,
-.os1[data-state="DOCKED"] .os1-progress,
-.os1[data-state="DOCKED"] .os1-leave {
+.os1[data-state="DOCKED"] .os1-progress {
     display: none;
 }
 

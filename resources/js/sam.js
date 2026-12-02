@@ -5,7 +5,7 @@ import { createVoiceMeter } from './os1-voice.js';
 /*
  * OS1 launch sequence (Her).
  * A single GSAP timeline is the clock; the Three.js knot only reads from it.
- * INIT_BOOT -> ACTIVE_WAVEFORM -> COLLAPSE_BEAD -> CONVERSATION -> PANEL_DISSOLVE -> DOCKED
+ * INIT_BOOT -> ACTIVE_WAVEFORM -> COLLAPSE_BEAD -> PANEL_DISSOLVE -> DOCKED
  * DOCKED keeps Samantha on the landing as a small ring the visitor can reopen.
  */
 
@@ -46,7 +46,6 @@ if ($root && $wrap) {
     let voiceMeter = null;
     const voiceMeters = new Map();
     let timeline = null;
-    let inConversation = false;
     let renderer, scene, camera, group, mesh, ring, ringcover;
 
     const setState = (state) => {
@@ -224,10 +223,9 @@ if ($root && $wrap) {
             .to(collapse, { progress: 1, duration: timing.collapse, ease: 'power3.inOut' }, 'collapse')
             .to({}, { duration: timing.ringHold })
 
-            // The ring holds here while the visitor talks to OS1; leave() resumes
             .addLabel('dissolve')
-            // PANEL_DISSOLVE is set by leave(); a .call() here would fire alongside the pause and overwrite CONVERSATION
-            .addPause('dissolve', enterConversation)
+            .call(setState, ['PANEL_DISSOLVE'])
+            .call(markIntroSeen)
             .to('#os1-frame', { autoAlpha: 0, scale: 0.95, duration: timing.dissolve, ease: 'power2.out' })
             // The amber screen warms into the landing's Warm Stone instead of cutting to it
             .to($root, { backgroundColor: '#FAFAF9', duration: timing.dissolve, ease: 'power2.out' }, '<')
@@ -280,7 +278,7 @@ if ($root && $wrap) {
         audio.addEventListener('ended', () => {
             gsap.ticker.remove(follow);
             timeline.time(audioEnd);
-            enterConversation();
+            timeline.play();
         }, { once: true });
 
         startAudio().catch(() => {
@@ -300,16 +298,8 @@ if ($root && $wrap) {
         });
     };
 
-    function enterConversation() {
-        if (inConversation) {
-            return;
-        }
-
-        inConversation = true;
-        timeline.pause();
-        setState('CONVERSATION');
-
-        // Seen in full today: the next visits get the quick entrance
+    // Seen in full today: the next visits get the quick entrance
+    function markIntroSeen() {
         try {
             localStorage.setItem('os1.introSeen', today());
         } catch {
@@ -319,7 +309,6 @@ if ($root && $wrap) {
 
     // Samantha shrinks into a ring on the landing; the WebGL scene is gone, a CSS ring pulses with her voice
     function dock() {
-        inConversation = false;
         teardown();
         document.documentElement.classList.remove('os1-intro', 'os1-quick');
         // Hand the frame over to CSS: from here it's Samantha's app window above the dock
@@ -332,17 +321,6 @@ if ($root && $wrap) {
         };
         requestAnimationFrame(pulse);
     }
-
-    // Dissolve the panel and reveal the landing
-    const leave = () => {
-        if (!inConversation) {
-            return;
-        }
-
-        inConversation = false;
-        setState('PANEL_DISSOLVE');
-        timeline.play(timeline.labels.dissolve + 0.001);
-    };
 
     // Route any <audio> element (greeting, AI replies) into the ring's pulse
     const setVoice = (element) => {
@@ -359,7 +337,7 @@ if ($root && $wrap) {
 
     const audio = document.getElementById('myAudio');
 
-    window.os1 = { teardown, leave, setVoice };
+    window.os1 = { teardown, setVoice };
 
     function today() {
         return new Date().toLocaleDateString('en-CA');

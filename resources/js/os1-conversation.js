@@ -1,6 +1,6 @@
 /*
  * OS1 conversation: greeting -> listen -> reply -> speak, looped until the
- * visitor leaves or the server ends it. Voice states are mirrored on
+ * visitor closes the panel or the server ends it. It only starts when the visitor opens the docked ring. Voice states are mirrored on
  * #sam[data-voice] (idle | listening | thinking | speaking) for styling.
  */
 
@@ -11,7 +11,6 @@ const $talk = document.getElementById('os1-talk');
 
 if ($root && $talk) {
     const $caption = document.getElementById('os1-caption');
-    const $leave = document.getElementById('os1-leave');
     const $textForm = document.getElementById('os1-text-form');
     const $voice = document.getElementById('os1-voice');
 
@@ -25,7 +24,6 @@ if ($root && $talk) {
             listening: 'Listening…',
             thinking: 'Thinking…',
             speaking: 'Speaking…',
-            leave: 'Enter the site →',
             placeholder: 'Write to me…',
             inputLabel: 'Your message',
             send: 'Send',
@@ -41,7 +39,6 @@ if ($root && $talk) {
             listening: 'Te escucho…',
             thinking: 'Pensando…',
             speaking: 'Hablando…',
-            leave: 'Entrar al sitio →',
             placeholder: 'Escríbeme…',
             inputLabel: 'Tu mensaje',
             send: 'Enviar',
@@ -77,10 +74,8 @@ if ($root && $talk) {
         $talk.disabled = mode === 'thinking' || mode === 'speaking';
     };
 
-    const isDocked = () => $root.dataset.state === 'DOCKED';
-
-    // Samantha only listens while her panel is visible: the intro, or the docked ring opened
-    const canListen = () => !isDocked() || $root.dataset.open === 'true';
+    // Samantha only listens while her panel is open
+    const canListen = () => $root.dataset.open === 'true';
 
     const setOpen = (open) => {
         $root.dataset.open = String(open);
@@ -92,7 +87,6 @@ if ($root && $talk) {
     };
 
     const renderLanguage = () => {
-        $leave.textContent = t('leave');
         $textForm.querySelector('input').placeholder = t('placeholder');
         $textForm.querySelector('input').setAttribute('aria-label', t('inputLabel'));
         $textForm.querySelector('button').textContent = t('send');
@@ -129,21 +123,12 @@ if ($root && $talk) {
         }
     };
 
-    // Leave the intro and land on the section Samantha picked once the landing is revealed
+    // Close the panel and land on the section Samantha picked
     const goToSection = (section) => {
-        const scroll = () => document.getElementById(section)?.scrollIntoView({
+        setOpen(false);
+        document.getElementById(section)?.scrollIntoView({
             behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         });
-
-        if (isDocked()) {
-            setOpen(false);
-            scroll();
-
-            return;
-        }
-
-        $root.addEventListener('os1:complete', scroll, { once: true });
-        window.os1?.leave();
     };
 
     const send = async (message) => {
@@ -178,7 +163,7 @@ if ($root && $talk) {
 
             if (data.finished) {
                 await speak(data.audio_url, data.text);
-                setTimeout(() => (isDocked() ? setOpen(false) : window.os1?.leave()), 800);
+                setTimeout(() => setOpen(false), 800);
 
                 return;
             }
@@ -274,13 +259,6 @@ if ($root && $talk) {
         }
     };
 
-    // Greet the visitor as soon as the ring is ready, without waiting for a click
-    $root.addEventListener('os1:state', (event) => {
-        if (event.detail.state === 'CONVERSATION') {
-            greet();
-        }
-    });
-
     $talk.addEventListener('click', () => {
         if (!started) {
             greet();
@@ -307,12 +285,6 @@ if ($root && $talk) {
             input.value = '';
             send(message);
         }
-    });
-
-    $leave.addEventListener('click', () => {
-        recognition?.abort();
-        $voice.pause();
-        window.os1?.leave();
     });
 
     $toggle.addEventListener('click', () => {

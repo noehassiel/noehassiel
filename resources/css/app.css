@@ -136,11 +136,6 @@ body {
     transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
 }
 
-.os1[data-state="CONVERSATION"] .os1-conversation {
-    opacity: 1;
-    visibility: visible;
-}
-
 .os1-caption {
     min-height: 3em;
     max-width: 36ch;
@@ -161,7 +156,6 @@ body {
 }
 
 .os1-talk,
-.os1-leave,
 .os1-text-form button {
     min-height: 44px;
     padding: 0 20px;
@@ -220,17 +214,7 @@ body {
     outline-offset: -4px;
 }
 
-.os1-leave {
-    border-color: transparent;
-    opacity: 0.75;
-}
-
-.os1-leave:hover {
-    opacity: 1;
-}
-
 .os1-talk:focus-visible,
-.os1-leave:focus-visible,
 .os1-text-form :focus-visible {
     outline: 2px solid #fff;
     outline-offset: 3px;

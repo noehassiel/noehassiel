@@ -28,7 +28,6 @@
                     <button type="button" data-set-language="es" aria-pressed="false">ES</button>
                 </div>
                 <button type="button" class="os1-talk" id="os1-talk">Talk to me</button>
-                <button type="button" class="os1-leave" id="os1-leave">Enter the site →</button>
             </div>
 
             <form class="os1-text-form" id="os1-text-form" hidden>
