@@ -7,8 +7,6 @@ category: Laravel Cloud
 excerpt: Cómo una app de Laravel en producción corre 25 procesos en segundo plano, una cola administrada y el scheduler en Laravel Cloud, y el deploy que mató nuestra nómina del martes.
 ---
 
-*Laravel me dio créditos de Cloud por este post, pero las opiniones son mías.*
-
 Casi todos los tutoriales de colas terminan en `php artisan queue:work`. Esa es la parte fácil. La difícil aparece semanas después: un job que tarda veinte minutos, un deploy a la mitad, y un correo a Recursos Humanos diciendo que la nómina falló.
 
 Este post es sobre clauger.io, la plataforma interna que lidero en Clauger, una empresa industrial en Estados Unidos. Corre en <a href="https://cloud.laravel.com" rel="sponsored">Laravel Cloud</a> y hace mucho trabajo en segundo plano: nómina, cuentas por pagar, reportes de costos de obra, revisiones de documentos con IA, sincronización con Procore y Business Central. Aquí está cómo están configuradas sus colas y su agenda, para qué sirve cada decisión y qué se rompió.

@@ -5,8 +5,6 @@ category: Laravel Cloud
 excerpt: Three real failed deploys on Laravel Cloud, how my coding agent read the logs for me, and the one it honestly couldn't explain.
 ---
 
-*Laravel gave me Cloud credits for this post, but the views are my own.*
-
 I run nine apps on <a href="https://cloud.laravel.com" rel="sponsored">Laravel Cloud</a>. Seven are mine, including this site. Two belong to Clauger, the industrial company in the US where I lead software development. Every one of them deploys on push to the main branch.
 
 Push-to-deploy is wonderful right up until a push fails and you're about to walk into a meeting. The biggest of those apps, clauger.io, has gone through 1,719 deployments. 76 of them failed. Almost every failure had a boring reason. The skill isn't fixing it, it's finding the boring reason fast.

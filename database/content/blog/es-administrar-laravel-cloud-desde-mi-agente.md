@@ -7,8 +7,6 @@ category: Laravel Cloud
 excerpt: Nueve apps, dos organizaciones y un agente de código. Lo que le dejo hacer en Laravel Cloud por MCP, lo que pasa por el CLI y lo que nunca le dejo tocar.
 ---
 
-*Laravel me dio créditos de Cloud por este post, pero las opiniones son mías.*
-
 Administro nueve apps en <a href="https://cloud.laravel.com" rel="sponsored">Laravel Cloud</a> repartidas en dos organizaciones. Una es la mía, con este sitio, una app de tarjetas de lealtad, un sitio de invitaciones de boda y algunos proyectos de clientes. La otra es Clauger, la empresa industrial en Estados Unidos donde lidero el desarrollo de software.
 
 Casi ya no abro el dashboard de Cloud. La mayoría de lo que antes resolvía a puro clic, ahora lo pido en palabras normales, y mi agente de código lo hace a través del [servidor MCP de Laravel Cloud](https://laravel.com/cloud/docs/mcp-server). Este post es cómo se ve eso en el día a día: dónde brilla, dónde me paso al CLI y las reglas que evitan que se vuelva un riesgo.

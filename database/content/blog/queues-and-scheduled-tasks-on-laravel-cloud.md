@@ -5,8 +5,6 @@ category: Laravel Cloud
 excerpt: How a production Laravel app runs 25 background processes, a managed queue and the scheduler on Laravel Cloud, and the deploy that killed our Tuesday payroll run.
 ---
 
-*Laravel gave me Cloud credits for this post, but the views are my own.*
-
 Most queue tutorials stop at `php artisan queue:work`. That's the easy part. The hard part shows up weeks later: a job that runs for twenty minutes, a deploy in the middle of it, and an email to HR saying payroll failed.
 
 This post is about clauger.io, the internal platform I lead at Clauger, an industrial company in the US. It runs on <a href="https://cloud.laravel.com" rel="sponsored">Laravel Cloud</a> and does a lot of work in the background: payroll, accounts payable, construction cost reports, AI document reviews, syncing with Procore and Business Central. Here's how its queues and schedule are set up, what each choice is for, and what broke.

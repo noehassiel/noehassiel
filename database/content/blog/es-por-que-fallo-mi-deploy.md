@@ -7,8 +7,6 @@ category: Laravel Cloud
 excerpt: Tres deploys fallidos reales en Laravel Cloud, cómo mi agente de código leyó los logs por mí, y el único que honestamente no pudo explicar.
 ---
 
-*Laravel me dio créditos de Cloud por este post, pero las opiniones son mías.*
-
 Tengo nueve apps en <a href="https://cloud.laravel.com" rel="sponsored">Laravel Cloud</a>. Siete son mías, incluido este sitio. Dos son de Clauger, la empresa industrial en Estados Unidos donde lidero el desarrollo de software. Todas se despliegan solas cada vez que hago push a la rama principal.
 
 El push-to-deploy es maravilloso hasta que un push falla justo cuando vas entrando a una junta. La más grande de esas apps, clauger.io, lleva 1,719 deploys. 76 fallaron. Casi todos por una razón aburrida. El chiste no es arreglarlo, es encontrar la razón aburrida rápido.
