@@ -5,6 +5,7 @@ import './sam.js';
 import './dock.js';
 import './brand-mark.js';
 import './hero.js';
+import './linked-panels.js';
 import './footer-horizon.js';
 import './writing-file.js';
 import './brief.js';

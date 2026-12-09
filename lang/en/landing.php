@@ -46,6 +46,9 @@ return [
         'label' => 'services',
         'title' => 'One person, the whole craft.',
         'lead' => 'Most projects fall apart in the handoffs between designer, developer and whoever manages them. Here there are no handoffs: the person who designs your site builds it, and answers your messages.',
+        'stack_label' => 'what I do',
+        'tag_label' => 'project tag',
+        'tag_note' => 'Every project carries one name, start to finish. <span class="lp-ink">Pull the stub</span> to keep it.',
         'items' => [
             'development' => [
                 'title' => 'Web & native apps',

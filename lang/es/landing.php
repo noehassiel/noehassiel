@@ -46,6 +46,9 @@ return [
         'label' => 'servicios',
         'title' => 'Una persona, todo el oficio.',
         'lead' => 'La mayoría de los proyectos se rompen en el paso de manos entre diseñador, programador y quien los coordina. Aquí no hay paso de manos: quien diseña tu sitio es quien lo construye, y quien contesta tus mensajes.',
+        'stack_label' => 'lo que hago',
+        'tag_label' => 'etiqueta de proyecto',
+        'tag_note' => 'Cada proyecto lleva un solo nombre, de principio a fin. <span class="lp-ink">Jala el talón</span> y quédatelo.',
         'items' => [
             'development' => [
                 'title' => 'Apps web y nativas',

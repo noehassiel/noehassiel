@@ -711,62 +711,290 @@ html.hero-pinned .site-header.is-hidden {
     text-underline-offset: 4px;
 }
 
-/* Services */
-.service-list {
+/* Services: linked panels (resources/js/linked-panels.js) */
+.lp-stage {
     display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid rgba(10, 10, 10, 0.12);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
 }
 
-.service-item {
+.lp-tile {
+    position: relative;
     display: grid;
-    grid-template-columns: 48px 1fr;
-    gap: 8px 24px;
-    padding: 32px 0;
-    border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+    place-items: center;
+    min-height: clamp(720px, 92svh, 880px);
+    padding: 112px 24px;
+    box-sizing: border-box;
+    border-radius: 20px;
 }
 
-@media (min-width: 900px) {
-    .service-item {
-        grid-template-columns: 80px 4fr 6fr;
-        align-items: baseline;
-    }
-
-    .service-body,
-    .service-tags {
-        grid-column: 3;
-    }
-
-    .service-body {
-        grid-row: 1;
-    }
+.lp-tile-photo {
+    grid-column: 1 / span 7;
 }
 
-.service-number {
+.lp-tile-field {
+    grid-column: 8 / span 5;
+    padding-bottom: 160px;
+    background: var(--sand);
+}
+
+.lp-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: var(--charcoal);
+}
+
+/* Blurred and scaled so the soft edge never shows */
+.lp-backdrop-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(18px) saturate(0.8);
+    transform: scale(1.15);
+}
+
+.lp-corner {
+    position: absolute;
+    top: 24px;
+    z-index: 2;
     font-size: 13px;
-    color: var(--ember);
 }
 
-.service-title {
-    margin: 0;
-    font-size: clamp(24px, 2.5vw, 32px);
-    font-weight: 700;
-    letter-spacing: -0.015em;
+.lp-corner-tl { left: 24px; }
+.lp-corner-tr { right: 24px; }
+
+.lp-tile-photo .lp-corner {
+    color: rgba(250, 250, 249, 0.75);
 }
 
-.service-body {
-    grid-column: 2;
-    margin: 0;
+.lp-index {
+    font-variant-numeric: tabular-nums;
     color: var(--slate);
 }
 
-.service-tags {
-    grid-column: 2;
-    margin: 4px 0 0;
+.lp-slash {
+    color: var(--ember);
+}
+
+/* The component: segments lay out with real CSS, the path is drawn from their boxes */
+[data-anm-linked-panels] {
+    --lp-pad: 0px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lp-gap, 8px);
+}
+
+[data-anm-linked-panels][data-anm-orientation="horizontal"] {
+    flex-direction: row;
+}
+
+.lp-surface {
+    position: absolute;
+    left: calc(-1 * var(--lp-pad));
+    top: calc(-1 * var(--lp-pad));
+    overflow: visible;
+    pointer-events: none;
+}
+
+.lp-shape { fill: var(--lp-fill, var(--stone)); }
+.lp-shape-clear { fill: none; }
+
+[data-anm-lp-image] {
+    position: absolute;
+    inset: calc(-1 * var(--lp-pad));
+    width: calc(100% + 2 * var(--lp-pad));
+    height: calc(100% + 2 * var(--lp-pad));
+    max-width: none;
+    object-fit: cover;
+    object-position: 20% 50%;
+    pointer-events: none;
+}
+
+[data-anm-lp-segment] {
+    position: relative;
+    z-index: 1;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+[data-anm-lp-segment]:focus {
+    outline: none;
+}
+
+[data-anm-lp-segment]:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+    border-radius: 16px;
+}
+
+.lp-dragging {
+    cursor: grabbing;
+}
+
+[data-anm-lp-more] {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    clip-path: inset(0 0 var(--lp-hide, 100%) 0);
+}
+
+/* Service stack */
+.lp-stack {
+    width: min(100%, 420px);
+}
+
+.lp-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.lp-panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.lp-panel-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--obsidian);
+}
+
+.lp-panel-number {
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
     color: var(--silver);
+}
+
+.lp-panel-body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--slate);
+}
+
+.lp-more-text {
+    margin: 0;
+    padding: 0 24px 24px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--charcoal);
+    transform: translateY(var(--lp-rise, 0px));
+}
+
+/* Project tag: head 2.58, body 3.57, foot 1 tag-width */
+.lp-tag {
+    --lp-tag: 88px;
+}
+
+.lp-tag-head,
+.lp-tag-body,
+.lp-tag-foot {
+    display: grid;
+    place-items: center;
+    width: var(--lp-tag);
+    color: var(--stone);
+}
+
+.lp-tag-head { height: calc(var(--lp-tag) * 2.58); }
+.lp-tag-body { height: calc(var(--lp-tag) * 3.57); }
+.lp-tag-foot { height: var(--lp-tag); font-size: 12px; }
+
+/* Reads as a punched hole: the tile colour showing through */
+.lp-tag-hole {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--sand);
+    transform: translateY(-40%);
+}
+
+.lp-tag-name {
+    transform: rotate(90deg);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.lp-note {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    max-width: 240px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    color: var(--slate);
+}
+
+.lp-ink {
+    color: var(--obsidian);
+}
+
+@media (max-height: 820px) and (min-width: 900px) {
+    .lp-tag { --lp-tag: 76px; }
+}
+
+@media (max-width: 899px) {
+    .lp-stage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lp-tile-photo,
+    .lp-tile-field {
+        grid-column: 1;
+    }
+
+    .lp-tile-photo {
+        min-height: 0;
+        padding: 72px 16px 96px;
+    }
+
+    .lp-tile-field {
+        min-height: 260px;
+        padding: 64px 16px 96px;
+    }
+
+    .lp-corner { top: 16px; }
+    .lp-corner-tl { left: 16px; }
+    .lp-corner-tr { right: 16px; }
+
+    .lp-panel { padding: 20px; gap: 12px; }
+    .lp-panel-title { font-size: 21px; }
+    .lp-more-text { padding: 0 20px 20px; }
+
+    /* The tag lies down on small screens, so it pulls sideways and never fights scrolling */
+    .lp-tile-field .lp-tag { flex-direction: row; --lp-tag: 44px; }
+
+    /* Lying down, the photo crop lands on the portrait, so the tag is plain obsidian instead */
+    .lp-tile-field .lp-tag-img { display: none; }
+    .lp-tile-field .lp-shape-clear { fill: var(--lp-fill); }
+
+    .lp-tile-field .lp-tag-head,
+    .lp-tile-field .lp-tag-body,
+    .lp-tile-field .lp-tag-foot { height: var(--lp-tag); }
+
+    .lp-tile-field .lp-tag-head { width: calc(var(--lp-tag) * 1.8); }
+    .lp-tile-field .lp-tag-body { width: calc(var(--lp-tag) * 3); }
+    .lp-tile-field .lp-tag-foot { width: var(--lp-tag); }
+
+    .lp-tile-field .lp-tag-hole { width: 12px; height: 12px; transform: translateX(-40%); }
+    .lp-tile-field .lp-tag-name { transform: none; font-size: 18px; }
+
+    .lp-note { left: 16px; bottom: 16px; max-width: 260px; font-size: 15px; }
 }
 
 /* Process */

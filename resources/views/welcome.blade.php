@@ -192,16 +192,45 @@
                     <p class="section-lead"><x-t key="services.lead" /></p>
                 </header>
 
-                <ol class="service-list">
-                    @foreach (['development', 'design', 'management'] as $service)
-                        <li class="service-item">
-                            <span class="service-number mono" aria-hidden="true">0{{ $loop->iteration }}</span>
-                            <h3 class="service-title"><x-t key="services.items.{{ $service }}.title" /></h3>
-                            <p class="service-body"><x-t key="services.items.{{ $service }}.body" /></p>
-                            <p class="service-tags mono"><x-t key="services.items.{{ $service }}.tags" /></p>
-                        </li>
-                    @endforeach
-                </ol>
+                {{-- Linked panels: each stack below is drawn as one shape (resources/js/linked-panels.js) --}}
+                <div class="lp-stage">
+                    <div class="lp-tile lp-tile-photo">
+                        <div class="lp-backdrop" aria-hidden="true">
+                            <img class="lp-backdrop-img" src="{{ asset('images/me/me-2-scene.webp') }}" alt="" loading="lazy" decoding="async">
+                        </div>
+                        <span class="lp-corner lp-corner-tl mono"><x-t key="services.stack_label" /></span>
+                        <span class="lp-corner lp-corner-tr lp-index mono" aria-hidden="true">01—03</span>
+
+                        <div class="lp-stack" data-anm-linked-panels data-anm-orientation="vertical" data-anm-radius="16" data-anm-neck="80" data-anm-neck-radius="20" data-anm-gap="8" data-anm-fill="#FAFAF9" data-anm-stretch="14" data-anm-detach="90" data-anm-duration="1.1" data-anm-ease="elastic.out(1, 0.55)">
+                            @foreach (['development', 'design', 'management'] as $service)
+                                <article class="lp-panel" data-anm-lp-segment tabindex="0">
+                                    <div class="lp-panel-head">
+                                        <h3 class="lp-panel-title"><x-t key="services.items.{{ $service }}.title" /></h3>
+                                        <span class="lp-panel-number mono" aria-hidden="true">0{{ $loop->iteration }}</span>
+                                    </div>
+                                    <p class="lp-panel-body"><x-t key="services.items.{{ $service }}.body" /></p>
+                                    <div class="lp-more" data-anm-lp-more>
+                                        <p class="lp-more-text mono"><x-t key="services.items.{{ $service }}.tags" /></p>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="lp-tile lp-tile-field">
+                        <span class="lp-corner lp-corner-tl mono"><x-t key="services.tag_label" /></span>
+                        <span class="lp-corner lp-corner-tr lp-index mono" aria-hidden="true">n<span class="lp-slash">/</span>h</span>
+
+                        <div class="lp-tag" aria-hidden="true" data-anm-linked-panels data-anm-orientation="vertical" data-anm-radius="48" data-anm-neck="35" data-anm-neck-radius="23" data-anm-gap="20" data-anm-fill="#0A0A0A" data-anm-stretch="14" data-anm-detach="90" data-anm-duration="1.1" data-anm-ease="elastic.out(1, 0.55)">
+                            <img class="lp-tag-img" data-anm-lp-image src="{{ asset('images/me/me-2-scene.webp') }}" alt="" loading="lazy" decoding="async">
+                            <div class="lp-tag-head" data-anm-lp-segment><span class="lp-tag-hole"></span></div>
+                            <div class="lp-tag-body" data-anm-lp-segment><span class="lp-tag-name">noehassiel</span></div>
+                            <div class="lp-tag-foot mono" data-anm-lp-segment data-anm-radius="8">MX</div>
+                        </div>
+
+                        <p class="lp-note"><x-t key="services.tag_note" html /></p>
+                    </div>
+                </div>
             </div>
         </section>
 
