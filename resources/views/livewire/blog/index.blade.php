@@ -16,7 +16,7 @@
                 <a href="{{ route('posts.edit', $post) }}" wire:navigate class="min-w-0 flex-1">
                     <p class="truncate text-sm text-[var(--heading)]">{{ $post->title }}</p>
                     <p class="truncate font-mono text-[11px] text-[var(--muted)]">
-                        {{ $post->category?->name ?? 'Sin categoría' }} · {{ $post->readingMinutes() }} min
+                        {{ str($post->locale)->upper() }} · {{ $post->category?->name ?? 'Sin categoría' }} · {{ $post->readingMinutes() }} min
                         @if ($post->published_at)
                             · {{ $post->published_at->translatedFormat('d M Y') }}
                         @endif

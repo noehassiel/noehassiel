@@ -18,8 +18,12 @@ class BlogSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (File::glob(database_path('content/blog/*.md')) as $path) {
-            [$meta, $body] = $this->parse(File::get($path));
+        // Originals first, so a translation can find the post it points at
+        $files = collect(File::glob(database_path('content/blog/*.md')))
+            ->map(fn (string $path) => $this->parse(File::get($path)))
+            ->sortBy(fn (array $file) => isset($file[0]['translation_of']) ? 1 : 0);
+
+        foreach ($files as [$meta, $body]) {
 
             $category = isset($meta['category'])
                 ? PostCategory::firstOrCreate(['slug' => Str::slug($meta['category'])], ['name' => $meta['category']])
@@ -30,6 +34,10 @@ class BlogSeeder extends Seeder
                 'excerpt' => $meta['excerpt'] ?? null,
                 'body' => $body,
                 'post_category_id' => $category?->id,
+                'locale' => $meta['locale'] ?? 'en',
+                'translation_of_id' => isset($meta['translation_of'])
+                    ? Post::query()->where('slug', $meta['translation_of'])->value('id')
+                    : null,
                 'published_at' => null,
             ]);
         }

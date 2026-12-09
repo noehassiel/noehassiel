@@ -27,10 +27,11 @@ class BlogController extends Controller
         abort_unless($post->isPublished() || Gate::allows('access-admin'), 404);
 
         return view('blog.show', [
-            'post' => $post->load('category'),
+            'post' => $post->load('category', 'translationOf', 'translations'),
             'related' => Post::query()
                 ->published()
                 ->whereKeyNot($post->id)
+                ->where('locale', $post->locale)
                 ->when($post->post_category_id, fn ($query) => $query->where('post_category_id', $post->post_category_id))
                 ->latest('published_at')
                 ->limit(2)
@@ -44,7 +45,11 @@ class BlogController extends Controller
             'category' => $category,
             'posts' => Post::query()
                 ->published()
-                ->with('category')
+                ->with([
+                    'category',
+                    'translationOf' => fn ($query) => $query->published(),
+                    'translations' => fn ($query) => $query->published(),
+                ])
                 ->when($category, fn ($query) => $query->whereBelongsTo($category, 'category'))
                 ->latest('published_at')
                 ->paginate(12),

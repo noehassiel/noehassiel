@@ -117,5 +117,61 @@ test('the seeder imports the drafts once and never overwrites edits', function (
     $this->seed(BlogSeeder::class);
 
     expect($post->fresh()->body)->toBe('Edited in the admin')
-        ->and(Post::count())->toBe(3);
+        ->and(Post::count())->toBe(6);
+
+    $spanish = Post::firstWhere('slug', 'averiguar-por-que-fallo-un-deploy-preguntandole-a-tu-agente');
+    expect($spanish->locale)->toBe('es')
+        ->and($spanish->translation_of_id)->toBe($post->id);
+});
+
+test('a post links to its published translation and back', function () {
+    $english = Post::factory()->create(['title' => 'English post']);
+    $spanish = Post::factory()->create(['title' => 'Post en español', 'locale' => 'es', 'translation_of_id' => $english->id]);
+
+    $this->get(route('blog.show', $english))
+        ->assertSee(route('blog.show', $spanish))
+        ->assertSee('Leer en español');
+
+    $this->get(route('blog.show', $spanish))
+        ->assertSee('lang="es"', false)
+        ->assertSee(route('blog.show', $english))
+        ->assertSee('Read in English');
+});
+
+test('an unpublished translation is not linked for the public', function () {
+    $english = Post::factory()->create();
+    $draft = Post::factory()->draft()->create(['locale' => 'es', 'translation_of_id' => $english->id]);
+
+    $this->get(route('blog.show', $english))->assertDontSee(route('blog.show', $draft));
+});
+
+test('the index tags a post by language only when its other version is published', function () {
+    $paired = Post::factory()->create(['slug' => 'paired']);
+    Post::factory()->create(['slug' => 'paired-es', 'locale' => 'es', 'translation_of_id' => $paired->id]);
+    $alone = Post::factory()->create(['slug' => 'alone']);
+    Post::factory()->draft()->create(['locale' => 'es', 'translation_of_id' => $alone->id]);
+
+    $html = $this->get(route('blog.index'))->getContent();
+
+    expect(preg_match('/<article class="blog-card"\s+data-lang="en"[^>]*>(?:(?!<\/article>).)*\/blog\/paired"/s', $html))->toBe(1)
+        ->and(preg_match('/<article class="blog-card"\s+data-lang="es"[^>]*>(?:(?!<\/article>).)*\/blog\/paired-es"/s', $html))->toBe(1)
+        ->and(preg_match('/<article class="blog-card"\s+lang="en"[^>]*>(?:(?!<\/article>).)*\/blog\/alone"/s', $html))->toBe(1);
+});
+
+test('a translation must point at a post in the other language', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $english = Post::factory()->create();
+
+    Livewire::test(Edit::class)
+        ->set('title', 'Another English post')
+        ->set('body', 'Body')
+        ->set('locale', 'en')
+        ->set('translationOfId', (string) $english->id)
+        ->call('save')
+        ->assertHasErrors('translationOfId')
+        ->set('locale', 'es')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Post::firstWhere('slug', 'another-english-post')->translation_of_id)->toBe($english->id);
 });

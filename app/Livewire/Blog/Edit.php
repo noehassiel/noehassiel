@@ -24,6 +24,11 @@ class Edit extends Component
 
     public ?string $categoryId = null;
 
+    public string $locale = 'en';
+
+    /** The post this one translates, in the other language */
+    public ?string $translationOfId = null;
+
     /** Local datetime in the app timezone (Puebla); empty keeps the post as a draft */
     public string $publishedAt = '';
 
@@ -36,6 +41,8 @@ class Edit extends Component
             $this->excerpt = (string) $post->excerpt;
             $this->body = $post->body;
             $this->categoryId = $post->post_category_id ? (string) $post->post_category_id : null;
+            $this->locale = $post->locale;
+            $this->translationOfId = $post->translation_of_id ? (string) $post->translation_of_id : null;
             $this->publishedAt = $post->published_at?->format('Y-m-d\TH:i') ?? '';
         }
     }
@@ -66,6 +73,8 @@ class Edit extends Component
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['required', 'string'],
             'categoryId' => ['nullable', Rule::exists('post_categories', 'id')],
+            'locale' => ['required', Rule::in(Post::LOCALES)],
+            'translationOfId' => ['nullable', Rule::exists('posts', 'id')->whereNot('locale', $this->locale)],
             'publishedAt' => ['nullable', 'date'],
         ]);
 
@@ -75,6 +84,8 @@ class Edit extends Component
             'excerpt' => $validated['excerpt'] ?: null,
             'body' => $validated['body'],
             'post_category_id' => $validated['categoryId'] ?: null,
+            'locale' => $validated['locale'],
+            'translation_of_id' => $validated['translationOfId'] ?: null,
             'published_at' => $validated['publishedAt'] ? Carbon::parse($validated['publishedAt']) : null,
         ];
 
@@ -94,6 +105,12 @@ class Edit extends Component
     {
         return view('livewire.blog.edit', [
             'categories' => PostCategory::query()->orderBy('name')->get(),
+            'originals' => Post::query()
+                ->where('locale', '!=', $this->locale)
+                ->whereNull('translation_of_id')
+                ->when($this->post, fn ($query) => $query->whereKeyNot($this->post->id))
+                ->orderBy('title')
+                ->get(['id', 'title']),
         ])->layout('components.layouts.app.main', ['title' => $this->post?->title ?? 'Nuevo post']);
     }
 }

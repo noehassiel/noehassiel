@@ -32,6 +32,30 @@
     color: var(--obsidian);
 }
 
+.blog-language {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid rgba(10, 10, 10, 0.14);
+    border-radius: 999px;
+}
+
+.blog-language button {
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--slate);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.blog-language button[aria-pressed="true"] {
+    background: var(--obsidian);
+    color: var(--stone);
+}
+
 @media (max-width: 600px) {
     .blog-nav a:not(.button) {
         display: none;

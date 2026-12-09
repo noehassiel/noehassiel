@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Post extends Model
@@ -14,8 +15,21 @@ class Post extends Model
     /** @use HasFactory<PostFactory> */
     use HasFactory;
 
+    public const LOCALES = ['en', 'es'];
+
+    /**
+     * Mirrors the column default so a freshly created post already has a locale.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'locale' => 'en',
+    ];
+
     protected $fillable = [
         'post_category_id',
+        'locale',
+        'translation_of_id',
         'title',
         'slug',
         'excerpt',
@@ -33,6 +47,24 @@ class Post extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(PostCategory::class, 'post_category_id');
+    }
+
+    public function translationOf(): BelongsTo
+    {
+        return $this->belongsTo(Post::class, 'translation_of_id');
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(Post::class, 'translation_of_id');
+    }
+
+    /**
+     * The same post in the other language, whichever side of the link this one is on.
+     */
+    public function counterpart(): ?Post
+    {
+        return $this->translationOf ?? $this->translations->first();
     }
 
     /**

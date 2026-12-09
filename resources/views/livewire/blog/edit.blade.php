@@ -36,6 +36,27 @@
             </x-ui.field>
         </div>
 
+        <div class="grid gap-6 sm:grid-cols-2">
+            <x-ui.field>
+                <x-ui.label>Idioma</x-ui.label>
+                <x-ui.select wire:model.live="locale">
+                    <x-ui.select.option value="en">English</x-ui.select.option>
+                    <x-ui.select.option value="es">Español</x-ui.select.option>
+                </x-ui.select>
+                <x-ui.error name="locale" />
+            </x-ui.field>
+
+            <x-ui.field>
+                <x-ui.label>Traducción de</x-ui.label>
+                <x-ui.select wire:model="translationOfId" placeholder="Es un post original" clearable>
+                    @foreach ($originals as $original)
+                        <x-ui.select.option value="{{ $original->id }}">{{ $original->title }}</x-ui.select.option>
+                    @endforeach
+                </x-ui.select>
+                <x-ui.error name="translationOfId" />
+            </x-ui.field>
+        </div>
+
         <x-ui.field>
             <x-ui.label>Resumen</x-ui.label>
             <x-ui.textarea wire:model="excerpt" rows="2" />
