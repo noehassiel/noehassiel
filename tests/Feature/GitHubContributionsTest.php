@@ -1,8 +1,11 @@
 <?php
 
 use App\Services\GitHubContributions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['services.github.token' => 'test-token', 'services.github.username' => 'noehassiel']);
