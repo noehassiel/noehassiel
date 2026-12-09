@@ -4,6 +4,7 @@ use App\Ai\Agents\Samantha;
 use App\Livewire\Front\ProjectForm;
 use App\Mail\NewLeadMail;
 use App\Models\Lead;
+use App\Models\Post;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -42,6 +43,36 @@ it('keeps sections in sync with what samantha can navigate to', function () {
     foreach (array_keys(Samantha::SECTIONS) as $section) {
         expect($html)->toContain('id="'.$section.'"');
     }
+});
+
+it('shows the three latest published posts in the writing section', function () {
+    $posts = collect(range(1, 4))->map(fn (int $day) => Post::factory()->create([
+        'title' => "Post {$day}",
+        'published_at' => now()->subDays(10 - $day),
+    ]));
+    Post::factory()->draft()->create(['title' => 'Hidden draft']);
+
+    $this->get('/')
+        ->assertSee('id="writing"', false)
+        ->assertSeeInOrder(['Post 4', 'Post 3', 'Post 2'])
+        ->assertDontSee('Post 1')
+        ->assertDontSee('Hidden draft');
+});
+
+it('leaves the writing section out until a post is published', function () {
+    Post::factory()->draft()->create();
+
+    $this->get('/')->assertDontSee('id="writing"', false);
+});
+
+it('shows a translated post only in its own language', function () {
+    $english = Post::factory()->create(['title' => 'English post']);
+    Post::factory()->create(['title' => 'Post en español', 'locale' => 'es', 'translation_of_id' => $english->id]);
+
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toMatch('/<li class="writing-card"\\s+data-lang="en"[^>]*>(?:(?!<\\/li>).)*English post/s')
+        ->and($html)->toMatch('/<li class="writing-card"\\s+data-lang="es"[^>]*>(?:(?!<\\/li>).)*Post en español/s');
 });
 
 function fillBrief()

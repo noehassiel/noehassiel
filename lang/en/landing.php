@@ -116,6 +116,13 @@ return [
         ],
     ],
 
+    'writing' => [
+        'label' => 'writing',
+        'title' => 'Notes from the workshop.',
+        'lead' => 'What I learn shipping real projects: the setup, what broke in production, and how we got past it.',
+        'all' => 'Read all posts',
+    ],
+
     'contact' => [
         'label' => 'contact',
         'title' => "Let's build something with intention.",

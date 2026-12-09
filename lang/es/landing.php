@@ -116,6 +116,13 @@ return [
         ],
     ],
 
+    'writing' => [
+        'label' => 'blog',
+        'title' => 'Notas desde el taller.',
+        'lead' => 'Lo que aprendo lanzando proyectos reales: cómo los configuro, lo que se rompió en producción y cómo lo resolvimos.',
+        'all' => 'Ver todos los posts',
+    ],
+
     'contact' => [
         'label' => 'contacto',
         'title' => 'Construyamos algo con intención.',
