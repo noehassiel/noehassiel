@@ -148,38 +148,51 @@
                     <p class="section-lead"><x-t key="work.lead" /></p>
                 </header>
 
-                <ol class="work-list">
-                    @foreach (config('portfolio.projects') as $project)
-                        <li class="work-item">
-                            <div class="work-media" aria-hidden="true">
-                                @if ($project['image'])
-                                    <img src="{{ asset($project['image']) }}" alt="" loading="lazy" width="1600" height="1000">
-                                @else
-                                    <span class="work-media-empty mono">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                @endif
-                            </div>
+                {{-- Alternating timeline: the line draws with the scroll, each project reveals as it arrives (resources/js/work-timeline.js) --}}
+                <div class="wt-track" data-work-timeline>
+                    <div class="wt-line" data-wt-line aria-hidden="true">
+                        <span class="wt-line-fill" data-wt-fill></span>
+                    </div>
 
-                            <div class="work-body">
-                                <p class="work-meta mono">
-                                    <span>{{ $project['year'] }}</span>
-                                    <span><span data-lang="en">{{ $project['disciplines']['en'] }}</span><span data-lang="es">{{ $project['disciplines']['es'] }}</span></span>
-                                    @if ($project['placeholder'])
-                                        <span class="work-placeholder"><x-t key="work.placeholder" /></span>
+                    <ol class="wt-list">
+                        @foreach (config('portfolio.projects') as $project)
+                            <li @class(['wt-entry', 'wt-entry-right' => $loop->even]) data-wt-entry>
+                                <span class="wt-dot" data-wt-dot aria-hidden="true">
+                                    <span class="wt-dot-ring" data-wt-ring></span>
+                                    <span class="wt-dot-core" data-wt-core></span>
+                                </span>
+
+                                <div class="wt-text">
+                                    <p class="wt-mask"><span class="wt-meta mono" data-wt-reveal>
+                                        {{ $project['year'] }} · <span data-lang="en">{{ $project['disciplines']['en'] }}</span><span data-lang="es">{{ $project['disciplines']['es'] }}</span>
+                                        @if ($project['placeholder'])
+                                            <span class="wt-placeholder"><x-t key="work.placeholder" /></span>
+                                        @endif
+                                    </span></p>
+                                    <h3 class="wt-mask"><span class="wt-name" data-wt-reveal>{{ $project['name'] }}</span></h3>
+                                    <p class="wt-mask"><span class="wt-client mono" data-wt-reveal>{{ $project['client'] }}</span></p>
+                                    <p class="wt-mask"><span class="wt-summary" data-wt-reveal><span data-lang="en">{{ $project['summary']['en'] }}</span><span data-lang="es">{{ $project['summary']['es'] }}</span></span></p>
+
+                                    @if ($project['url'])
+                                        <p class="wt-mask"><span class="wt-link-wrap" data-wt-reveal>
+                                            <a href="{{ $project['url'] }}" class="wt-link" target="_blank" rel="noopener">
+                                                <x-t key="work.visit" /> <span aria-hidden="true">↗</span>
+                                            </a>
+                                        </span></p>
                                     @endif
-                                </p>
-                                <h3 class="work-name">{{ $project['name'] }}</h3>
-                                <p class="work-client">{{ $project['client'] }}</p>
-                                <p class="work-summary"><span data-lang="en">{{ $project['summary']['en'] }}</span><span data-lang="es">{{ $project['summary']['es'] }}</span></p>
+                                </div>
 
-                                @if ($project['url'])
-                                    <a href="{{ $project['url'] }}" class="work-link" target="_blank" rel="noopener">
-                                        <x-t key="work.visit" /> <span aria-hidden="true">↗</span>
-                                    </a>
-                                @endif
-                            </div>
-                        </li>
-                    @endforeach
-                </ol>
+                                <figure class="wt-photo" data-wt-photo aria-hidden="true">
+                                    @if ($project['image'])
+                                        <img class="wt-img" data-wt-img src="{{ asset($project['image']) }}" alt="" loading="lazy" width="1600" height="1000">
+                                    @else
+                                        <span class="wt-photo-empty mono" data-wt-img>{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                    @endif
+                                </figure>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
             </div>
         </section>
 

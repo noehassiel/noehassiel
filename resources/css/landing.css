@@ -606,109 +606,244 @@ html.hero-pinned .site-header.is-hidden {
     color: var(--silver);
 }
 
-/* Work */
-.work-list {
-    display: grid;
-    gap: clamp(48px, 6vw, 96px);
+/*
+ * Work: alternating timeline (resources/js/work-timeline.js), adapted from Annnimate's "Alternating Timeline".
+ * Only the line scrubs with the scroll; each project's text and photo play on their own clock once the line reaches its dot.
+ */
+.wt-track {
+    --wt-dot: 22px;
+    --wt-meta-lh: 20px;
+    position: relative;
+    padding: clamp(24px, 4vh, 48px) 0;
+}
+
+.wt-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    margin-left: -0.5px;
+    background: rgba(250, 250, 249, 0.12);
+}
+
+.wt-line-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--stone), var(--ember));
+    transform-origin: 50% 0%;
+}
+
+.wt-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(72px, 12vh, 160px);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.work-item {
+/* The photo spans all three rows and the text sits in the middle one, so the text centres on the photo and the dot sits on the meta line */
+.wt-entry {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 24px;
 }
 
-@media (min-width: 900px) {
-    .work-item {
-        grid-template-columns: 7fr 5fr;
-        align-items: center;
-        gap: 48px;
-    }
-
-    .work-item:nth-child(even) .work-media {
-        order: 2;
-    }
-}
-
-.work-media {
+.wt-dot {
     position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-radius: 12px;
-    background: var(--charcoal);
+    z-index: 1;
+    grid-column: 6 / span 2;
+    grid-row: 2;
+    justify-self: center;
+    align-self: start;
+    width: var(--wt-dot);
+    height: var(--wt-dot);
+    margin-top: calc((var(--wt-meta-lh) - var(--wt-dot)) / 2);
 }
 
-.work-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.8s var(--ease-out);
-}
-
-.work-item:hover .work-media img {
-    transform: scale(1.03);
-}
-
-.work-media-empty {
+.wt-dot-ring,
+.wt-dot-core {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: clamp(48px, 8vw, 96px);
-    color: rgba(250, 250, 249, 0.08);
+    border-radius: 50%;
 }
 
-.work-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: 0 0 12px;
+.wt-dot-ring {
+    inset: 0;
+    border: 1px solid var(--ember);
+    background: var(--obsidian);
+}
+
+.wt-dot-core {
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    background: var(--stone);
+}
+
+.wt-entry[aria-current] .wt-dot-core {
+    background: var(--ember);
+}
+
+.wt-text {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    text-align: right;
+}
+
+.wt-entry-right .wt-text {
+    grid-column: 8 / span 5;
+    text-align: left;
+}
+
+/* Each line rises through its own mask; the padding keeps descenders and focus rings, the margin takes it back */
+.wt-mask {
+    margin: 0 0 -0.2em;
+    padding-bottom: 0.2em;
+    overflow: hidden;
+    font: inherit;
+}
+
+.wt-meta,
+.wt-name,
+.wt-client,
+.wt-summary,
+.wt-link-wrap {
+    display: block;
+}
+
+.wt-meta {
     font-size: 12px;
+    line-height: var(--wt-meta-lh);
     color: var(--silver);
 }
 
-.work-placeholder {
+.wt-placeholder {
+    margin-left: 8px;
     padding: 0 8px;
     border: 1px solid var(--brass);
     border-radius: 999px;
     color: var(--brass);
 }
 
-.work-name {
-    margin: 0;
+.wt-name {
+    margin-top: 12px;
     font-size: clamp(28px, 3vw, 40px);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.02em;
 }
 
-.work-client {
-    margin: 8px 0 0;
-    color: var(--silver);
+.wt-client {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--brass);
 }
 
-.work-summary {
-    margin: 16px 0 0;
-    max-width: 44ch;
-    color: rgba(250, 250, 249, 0.8);
+.wt-summary {
+    max-width: 40ch;
+    margin: 16px 0 0 auto;
+    color: rgba(250, 250, 249, 0.72);
+    text-wrap: pretty;
 }
 
-.work-link {
+.wt-entry-right .wt-summary {
+    margin-left: 0;
+}
+
+.wt-link-wrap {
+    margin-top: 16px;
+}
+
+.wt-link {
     display: inline-flex;
     gap: 6px;
-    margin-top: 20px;
     font-family: var(--font-mono);
     font-size: 13px;
     color: var(--ember);
     text-decoration: none;
 }
 
-.work-link:hover {
+.wt-link:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+.wt-photo {
+    --wt-clip: 0%;
+    position: relative;
+    grid-column: 8 / span 5;
+    grid-row: 1 / span 3;
+    aspect-ratio: 16 / 10;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--charcoal);
+    clip-path: inset(var(--wt-clip) 0 0 0 round 12px);
+}
+
+.wt-entry-right .wt-photo {
+    grid-column: 1 / span 5;
+}
+
+.wt-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: 50% 100%;
+}
+
+.wt-photo-empty {
+    display: grid;
+    place-items: center;
+    font-size: clamp(48px, 8vw, 96px);
+    color: rgba(250, 250, 249, 0.08);
+}
+
+/* Phones: one column, the line on the left, the text over the photo */
+@media (max-width: 767px) {
+    .wt-track {
+        --wt-dot: 20px;
+    }
+
+    .wt-line {
+        left: calc(var(--wt-dot) / 2);
+    }
+
+    .wt-entry,
+    .wt-entry-right {
+        grid-template-columns: var(--wt-dot) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        column-gap: 16px;
+        row-gap: 24px;
+    }
+
+    .wt-dot {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .wt-text,
+    .wt-entry-right .wt-text {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: left;
+    }
+
+    .wt-summary {
+        margin-left: 0;
+    }
+
+    .wt-photo,
+    .wt-entry-right .wt-photo {
+        grid-column: 2;
+        grid-row: 2;
+    }
 }
 
 /* Services: linked panels (resources/js/linked-panels.js) */
