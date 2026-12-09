@@ -2,8 +2,7 @@
  * Writing file: the landing's latest posts as a file of cards standing on edge, in real CSS 3D.
  *
  * Adapted from Annnimate's "Card file hero". Every card eases toward its own lift on its own clock, so a
- * fast sweep of the pointer leaves a wave behind it. The newest post stands lifted out of the file once
- * the cards have dealt in. Clicking a card lifts it out the same way, then the browser carries that card
+ * fast sweep of the pointer leaves a wave behind it. Clicking a card lifts it out of the file, then the browser carries that card
  * into the post's hero with a cross-document view transition (the post page opts in too).
  *
  * The cards are built from the [data-writing-post] list in the section, which is also what shows
@@ -175,11 +174,6 @@ function initWritingFile(container) {
 
         view.offset = isTouch ? featured : (count - 1) / 2;
         measure();
-
-        if (dealt) {
-            cards[featured].open = 1;
-            openIndex = featured;
-        }
 
         render();
     }
@@ -532,8 +526,6 @@ function initWritingFile(container) {
 
         if (reduceMotion.matches) {
             cards.forEach((c) => (c.deal = 0));
-            cards[featured].open = 1;
-            openIndex = featured;
             render();
 
             return;
@@ -541,7 +533,6 @@ function initWritingFile(container) {
 
         dealTl = gsap.timeline({ onUpdate: requestRender });
         dealTl.fromTo(cards, { deal: 1 }, { deal: 0, duration: DEAL_DUR, ease: 'writingRise', stagger: DEAL_STAGGER }, 0);
-        dealTl.call(() => openCard(featured), null, DEAL_DUR * 0.7);
     }
 
     container.classList.add('is-ready');
