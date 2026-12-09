@@ -12,6 +12,11 @@
     @endphp
 
     <article class="blog-post">
+        @if ($post->imageUrl())
+            <figure class="blog-post-hero container">
+                <img src="{{ $post->imageUrl() }}" alt="" fetchpriority="high" decoding="async">
+            </figure>
+        @endif
         <header class="blog-post-header container">
             <p class="blog-meta mono">
                 @if ($post->published_at)

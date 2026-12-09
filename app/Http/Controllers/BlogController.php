@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\PostCategory;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BlogController extends Controller
 {
@@ -36,6 +38,24 @@ class BlogController extends Controller
                 ->latest('published_at')
                 ->limit(2)
                 ->get(),
+        ]);
+    }
+
+    /**
+     * Streams a post's image from the blog disk. Same visibility as the post itself.
+     */
+    public function image(Post $post): StreamedResponse
+    {
+        $path = $post->imagePath();
+
+        abort_unless($path && ($post->isPublished() || Gate::allows('access-admin')), 404);
+
+        $disk = Storage::disk(config('filesystems.blog_disk'));
+
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, headers: [
+            'Cache-Control' => $post->isPublished() ? 'public, max-age=31536000, immutable' : 'private, no-store',
         ]);
     }
 

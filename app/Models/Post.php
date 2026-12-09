@@ -34,6 +34,7 @@ class Post extends Model
         'slug',
         'excerpt',
         'body',
+        'image_path',
         'published_at',
     ];
 
@@ -86,6 +87,29 @@ class Post extends Model
     public function html(): string
     {
         return Str::markdown($this->body, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+    }
+
+    /**
+     * The post's image, served through the site so the disk can stay private.
+     * The version parameter changes with the file, so browsers can cache it for good.
+     */
+    public function imageUrl(): ?string
+    {
+        $path = $this->imagePath();
+
+        if ($path === null) {
+            return null;
+        }
+
+        return route('blog.image', ['post' => $this, 'v' => substr(md5($path), 0, 8)]);
+    }
+
+    /**
+     * A translation without its own image shares the original's, so one upload covers both languages.
+     */
+    public function imagePath(): ?string
+    {
+        return $this->image_path ?? $this->translationOf?->image_path;
     }
 
     public function readingMinutes(): int

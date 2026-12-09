@@ -7,6 +7,8 @@ use App\Models\PostCategory;
 use App\Models\User;
 use Database\Seeders\BlogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -80,6 +82,39 @@ test('the admin writes a post and publishes it in Puebla time', function () {
 
     expect($post->post_category_id)->toBe($category->id)
         ->and($post->published_at->copy()->utc()->toDateTimeString())->toBe('2026-12-10 15:00:00');
+});
+
+test('a new image replaces the old one, and the translation shows it without its own upload', function () {
+    Storage::fake('public');
+    config(['filesystems.blog_disk' => 'public']);
+    $this->actingAs(User::factory()->admin()->create());
+    $post = Post::factory()->create(['image_path' => UploadedFile::fake()->image('old.jpg')->store('blog', 'public')]);
+    $oldPath = $post->image_path;
+    $translation = Post::factory()->create(['locale' => 'es', 'translation_of_id' => $post->id]);
+
+    Livewire::test(Edit::class, ['post' => $post])
+        ->set('image', UploadedFile::fake()->image('hero.jpg', 1200, 1500))
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $newPath = $post->fresh()->image_path;
+    Storage::disk('public')->assertMissing($oldPath);
+    Storage::disk('public')->assertExists($newPath);
+    expect($newPath)->not->toBe($oldPath);
+
+    auth()->logout();
+    $this->get($translation->fresh()->imageUrl())
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+});
+
+test('a draft image stays private like the draft itself', function () {
+    Storage::fake('public');
+    config(['filesystems.blog_disk' => 'public']);
+    $post = Post::factory()->draft()->create(['image_path' => UploadedFile::fake()->image('hero.jpg')->store('blog', 'public')]);
+
+    $this->get(route('blog.image', $post))->assertNotFound();
+    $this->actingAs(User::factory()->admin()->create())->get(route('blog.image', $post))->assertOk();
 });
 
 test('the slug stays put once a post is saved', function () {

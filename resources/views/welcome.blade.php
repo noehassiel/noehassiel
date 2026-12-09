@@ -47,6 +47,8 @@
         })();
     </script>
 
+    {{-- Lets a writing card grow into the post's hero; only opted in on pages that share it --}}
+    <style>@view-transition { navigation: auto; }</style>
     @vite(['resources/css/app.css'])
     @livewireStyles
 </head>
@@ -269,32 +271,39 @@
             </div>
         </section>
 
-        {{-- Writing: the latest posts, each shown in the visitor's language when a translation is published --}}
+        {{-- Writing: the latest posts as a file of cards standing on edge (resources/js/writing-file.js).
+             The list below is the source for the cards, and what shows when JS doesn't run. --}}
         @if ($latestPosts->isNotEmpty())
-            <section class="section section-sand" id="writing" aria-labelledby="writing-title">
-                <div class="container">
-                    <header class="section-header writing-header">
-                        <div>
-                            <p class="section-label mono"><x-t key="writing.label" /></p>
-                            <h2 class="section-title" id="writing-title"><x-t key="writing.title" /></h2>
-                            <p class="section-lead"><x-t key="writing.lead" /></p>
-                        </div>
-                        <a href="{{ route('blog.index') }}" class="button button-small button-ghost"><x-t key="writing.all" /></a>
+            <section class="section section-dark writing-file" id="writing" aria-labelledby="writing-title" data-writing-file>
+                <div class="container writing-file-top">
+                    <header class="writing-file-header">
+                        <p class="section-label mono"><x-t key="writing.label" /></p>
+                        <h2 class="section-title" id="writing-title"><x-t key="writing.title" /></h2>
+                        <p class="section-lead"><x-t key="writing.lead" /></p>
                     </header>
+                    <a href="{{ route('blog.index') }}" class="button button-small button-ghost writing-file-all"><x-t key="writing.all" /></a>
+                </div>
 
-                    <ol class="writing-list">
+                <div class="writing-file-stage" data-writing-stage>
+                    <div class="writing-file-deck" data-writing-deck></div>
+                </div>
+
+                <div class="container">
+                    <ol class="writing-list" data-writing-list>
                         @foreach ($latestPosts as ['post' => $post, 'languages' => $languages])
-                            <li class="writing-card" @if (count($languages) === 1) data-lang="{{ $languages[0] }}" @endif lang="{{ $post->locale }}">
+                            <li class="writing-card" @if (count($languages) === 1) data-lang="{{ $languages[0] }}" @endif lang="{{ $post->locale }}" data-writing-post>
                                 <a href="{{ route('blog.show', $post) }}">
-                                    <p class="writing-meta mono">
+                                    @if ($post->imageUrl())
+                                        <img class="writing-image" src="{{ $post->imageUrl() }}" alt="" loading="lazy" decoding="async">
+                                    @endif
+                                    <span class="writing-meta mono">
                                         <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->locale($post->locale)->translatedFormat($post->locale === 'es' ? 'j M Y' : 'M j, Y') }}</time>
                                         <span>{{ $post->readingMinutes() }} min</span>
-                                    </p>
-                                    <h3 class="writing-title">{{ $post->title }}</h3>
+                                    </span>
+                                    <span class="writing-title">{{ $post->title }}</span>
                                     @if ($post->excerpt)
-                                        <p class="writing-excerpt">{{ $post->excerpt }}</p>
+                                        <span class="writing-excerpt">{{ $post->excerpt }}</span>
                                     @endif
-                                    <span class="writing-read mono" aria-hidden="true">{{ $post->locale === 'es' ? 'Leer' : 'Read' }} →</span>
                                 </a>
                             </li>
                         @endforeach

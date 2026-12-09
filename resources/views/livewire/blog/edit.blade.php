@@ -58,6 +58,28 @@
         </div>
 
         <x-ui.field>
+            <x-ui.label>Imagen (hero y tarjeta de la landing)</x-ui.label>
+            @php
+                $preview = $image && str_starts_with((string) $image->getMimeType(), 'image/') ? $image->temporaryUrl() : $post?->imageUrl();
+            @endphp
+            @if ($preview)
+                <div class="relative mb-3 aspect-[4/3] w-full max-w-sm overflow-hidden rounded-lg border border-black/10 bg-neutral-100 dark:border-white/10 dark:bg-neutral-900">
+                    <img src="{{ $preview }}" alt="" class="size-full object-cover" />
+                </div>
+            @endif
+            <div class="flex flex-wrap items-center gap-3">
+                <input type="file" wire:model="image" accept="image/jpeg,image/png,image/webp"
+                    class="text-sm text-neutral-600 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-900 file:px-3 file:py-1.5 file:text-sm file:text-white dark:text-neutral-300 dark:file:bg-white dark:file:text-neutral-900" />
+                @if ($post?->image_path || $image)
+                    <x-ui.button variant="ghost" size="sm" wire:click="removeImage" wire:confirm="¿Quitar la imagen?">Quitar</x-ui.button>
+                @endif
+            </div>
+            <p class="mt-1 hidden text-xs text-neutral-500" wire:loading.class.remove="hidden" wire:target="image">Subiendo…</p>
+            <p class="mt-1 text-xs text-neutral-500">JPG, PNG o WebP, hasta 5 MB. Vertical (4:5) se ve mejor en la landing.</p>
+            <x-ui.error name="image" />
+        </x-ui.field>
+
+        <x-ui.field>
             <x-ui.label>Resumen</x-ui.label>
             <x-ui.textarea wire:model="excerpt" rows="2" />
             <x-ui.error name="excerpt" />

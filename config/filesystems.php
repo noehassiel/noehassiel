@@ -29,6 +29,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Blog Images Disk
+    |--------------------------------------------------------------------------
+    |
+    | Where post images live. They're streamed through the site, so the disk
+    | can stay private. Defaults to R2 whenever a bucket is configured, since
+    | Laravel Cloud's local disk is wiped on every deploy.
+    |
+    */
+
+    'blog_disk' => env('BLOG_DISK', env('R2_BUCKET') ? 'r2' : 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

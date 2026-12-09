@@ -49,6 +49,7 @@ Route::prefix('blog')->name('blog.')->controller(BlogController::class)->group(f
     Route::get('/', 'index')->name('index');
     Route::get('category/{category:slug}', 'category')->name('category');
     Route::get('{post:slug}', 'show')->name('show');
+    Route::get('{post:slug}/image', 'image')->name('image');
 });
 
 Route::prefix('os1')->name('os1.')->group(function () {

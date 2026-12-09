@@ -172,6 +172,47 @@
     padding: clamp(48px, 8vw, 112px) 0 clamp(64px, 8vw, 112px);
 }
 
+/* One image per post, shared with its card on the landing */
+.blog-post-hero {
+    margin: 0 auto clamp(40px, 5vw, 72px);
+}
+
+.blog-post-hero img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    object-fit: cover;
+    background: var(--sand);
+    view-transition-name: post-image;
+}
+
+/* The landing card grows into the hero: crop the snapshots instead of stretching them */
+::view-transition-group(post-image) {
+    animation-duration: 0.7s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(post-image),
+::view-transition-new(post-image) {
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.45s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
 .blog-post-header,
 .blog-prose {
     max-width: 760px;

@@ -61,6 +61,10 @@
         })();
     </script>
 
+    @if (request()->routeIs('blog.show'))
+        {{-- The landing's writing cards grow into this page's hero --}}
+        <style>@view-transition { navigation: auto; }</style>
+    @endif
     @vite(['resources/css/app.css'])
 </head>
 

@@ -6,6 +6,7 @@ import './dock.js';
 import './brand-mark.js';
 import './hero.js';
 import './footer-horizon.js';
+import './writing-file.js';
 import './brief.js';
 import './os1-conversation.js';
 

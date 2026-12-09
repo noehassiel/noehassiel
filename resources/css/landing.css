@@ -870,24 +870,36 @@ html.hero-pinned .site-header.is-hidden {
     color: var(--charcoal);
 }
 
-/* Writing */
-.writing-header {
+/* Writing: a file of post cards standing on edge (resources/js/writing-file.js) */
+.writing-file {
+    --writing-cw: 320px;
+    overflow: hidden;
+}
+
+.writing-file-top {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    max-width: none;
 }
 
-.writing-header > div {
-    max-width: 720px;
+.writing-file-header {
+    max-width: 620px;
 }
 
+.writing-file .button-ghost {
+    border-color: rgba(250, 250, 249, 0.24);
+    color: var(--stone);
+}
+
+/* Without JS, or before it runs: the plain list of posts */
 .writing-list {
     display: grid;
     gap: 16px;
-    margin: 0;
+    margin: clamp(48px, 6vw, 80px) 0 0;
     padding: 0;
     list-style: none;
 }
@@ -903,50 +915,176 @@ html.hero-pinned .site-header.is-hidden {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 28px;
-    border: 1px solid rgba(10, 10, 10, 0.1);
+    padding: 24px;
+    border: 1px solid rgba(250, 250, 249, 0.12);
     border-radius: 16px;
-    background: var(--stone);
-    color: var(--charcoal);
+    color: var(--stone);
     text-decoration: none;
     box-sizing: border-box;
-    transition: border-color 0.2s ease, transform 0.3s var(--ease-out);
+    transition: border-color 0.2s ease;
 }
 
 .writing-card a:hover {
-    border-color: var(--obsidian);
-    transform: translateY(-2px);
+    border-color: rgba(250, 250, 249, 0.4);
+}
+
+.writing-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    object-fit: cover;
 }
 
 .writing-meta {
     display: flex;
     gap: 16px;
-    margin: 0 0 16px;
+    margin-bottom: 12px;
     font-size: 12px;
-    color: var(--slate);
+    color: var(--silver);
 }
 
 .writing-title {
-    margin: 0;
     font-size: 22px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.02em;
-    color: var(--obsidian);
     text-wrap: balance;
 }
 
 .writing-excerpt {
-    margin: 12px 0 0;
+    margin-top: 12px;
     font-size: 15px;
-    color: var(--slate);
+    color: var(--silver);
 }
 
-.writing-read {
-    margin-top: auto;
-    padding-top: 24px;
-    font-size: 13px;
-    color: var(--ember);
+/* With JS: the file takes the whole section and the list steps aside */
+.writing-file-stage {
+    display: none;
+}
+
+.writing-file.is-ready {
+    padding-top: clamp(64px, 8vw, 112px);
+    height: 100svh;
+    min-height: 640px;
+    max-height: 1080px;
+    box-sizing: border-box;
+}
+
+.writing-file.is-ready .writing-list {
+    display: none;
+}
+
+.writing-file.is-ready .writing-file-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    pointer-events: none;
+    touch-action: pan-y;
+}
+
+.writing-file-deck {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.writing-card3d {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--writing-cw);
+    height: calc(var(--writing-cw) * 1.42);
+    overflow: hidden;
+    border-radius: calc(var(--writing-cw) * 0.05);
+    background: var(--charcoal);
+    color: var(--stone);
+    text-decoration: none;
+    pointer-events: auto;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+    /* The left shadow falls on the card behind, which keeps two similar images apart */
+    box-shadow: calc(var(--writing-cw) * -0.024) 0 calc(var(--writing-cw) * 0.05) rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.writing-card3d::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.72) 0%, rgba(10, 10, 10, 0.3) 26%, rgba(10, 10, 10, 0) 50%);
+    pointer-events: none;
+}
+
+.writing-card3d:focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 3px;
+}
+
+.writing-card3d-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* No image yet: a warm card with the isotipo, so the file still reads as noehassiel */
+.writing-card3d.is-plain {
+    background: radial-gradient(120% 80% at 80% 100%, rgba(255, 66, 11, 0.5), transparent 60%), linear-gradient(160deg, #2D2D2D, #141414);
+}
+
+.writing-card3d-mark {
+    position: absolute;
+    right: calc(var(--writing-cw) * 0.07);
+    bottom: calc(var(--writing-cw) * 0.04);
+    font-size: calc(var(--writing-cw) * 0.26);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: rgba(250, 250, 249, 0.12);
+}
+
+.writing-card3d-title,
+.writing-card3d-date,
+.writing-card3d-line {
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--writing-cw) * 0.06);
+}
+
+.writing-card3d-title {
+    top: calc(var(--writing-cw) * 0.06 + max(10px, calc(var(--writing-cw) * 0.032)) * 1.9);
+    right: calc(var(--writing-cw) * 0.08);
+    font-size: max(12px, calc(var(--writing-cw) * 0.052));
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.writing-card3d-date {
+    top: calc(var(--writing-cw) * 0.06);
+    font-size: max(10px, calc(var(--writing-cw) * 0.032));
+    opacity: 0.75;
+}
+
+.writing-card3d-line {
+    right: calc(var(--writing-cw) * 0.06);
+    bottom: calc(var(--writing-cw) * 0.06);
+    padding: calc(var(--writing-cw) * 0.04);
+    border-radius: calc(var(--writing-cw) * 0.03);
+    background: rgba(10, 10, 10, 0.55);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font-size: max(11px, calc(var(--writing-cw) * 0.036));
+    line-height: 1.4;
+    opacity: var(--writing-open, 0);
+    transform: translateY(calc((1 - var(--writing-open, 0)) * 12px));
 }
 
 /* Process promises */

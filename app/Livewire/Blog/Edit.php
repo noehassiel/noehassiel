@@ -5,13 +5,18 @@ namespace App\Livewire\Blog;
 use App\Models\Post;
 use App\Models\PostCategory;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class Edit extends Component
 {
+    use WithFileUploads;
+
     public ?Post $post = null;
 
     public string $title = '';
@@ -28,6 +33,9 @@ class Edit extends Component
 
     /** The post this one translates, in the other language */
     public ?string $translationOfId = null;
+
+    /** A new image for the hero and the landing card; replaces the current one on save */
+    public ?TemporaryUploadedFile $image = null;
 
     /** Local datetime in the app timezone (Puebla); empty keeps the post as a draft */
     public string $publishedAt = '';
@@ -76,6 +84,7 @@ class Edit extends Component
             'locale' => ['required', Rule::in(Post::LOCALES)],
             'translationOfId' => ['nullable', Rule::exists('posts', 'id')->whereNot('locale', $this->locale)],
             'publishedAt' => ['nullable', 'date'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         $attributes = [
@@ -89,6 +98,16 @@ class Edit extends Component
             'published_at' => $validated['publishedAt'] ? Carbon::parse($validated['publishedAt']) : null,
         ];
 
+        if ($this->image) {
+            $previous = $this->post?->image_path;
+            $attributes['image_path'] = $this->image->store('blog', config('filesystems.blog_disk'));
+            $this->image = null;
+
+            if ($previous) {
+                Storage::disk(config('filesystems.blog_disk'))->delete($previous);
+            }
+        }
+
         if ($this->post) {
             $this->post->update($attributes);
             $this->dispatch('post-saved');
@@ -99,6 +118,16 @@ class Edit extends Component
         $post = Post::create($attributes);
 
         $this->redirectRoute('posts.edit', $post, navigate: true);
+    }
+
+    public function removeImage(): void
+    {
+        $this->image = null;
+
+        if ($this->post?->image_path) {
+            Storage::disk(config('filesystems.blog_disk'))->delete($this->post->image_path);
+            $this->post->update(['image_path' => null]);
+        }
     }
 
     public function render(): View
