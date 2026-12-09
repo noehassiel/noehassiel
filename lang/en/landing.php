@@ -201,6 +201,7 @@ return [
         'contact' => 'Contact',
         'email' => 'Email',
         'start' => 'Start a project',
+        'writing' => 'Writing',
         'socials' => 'Socials',
         'ask' => 'Got a project in mind?',
         'invite' => "Let's make something worth it.",

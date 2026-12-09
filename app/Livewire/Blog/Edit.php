@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Livewire\Blog;
+
+use App\Models\Post;
+use App\Models\PostCategory;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Livewire\Component;
+
+class Edit extends Component
+{
+    public ?Post $post = null;
+
+    public string $title = '';
+
+    public string $slug = '';
+
+    public string $excerpt = '';
+
+    public string $body = '';
+
+    public ?string $categoryId = null;
+
+    /** Local datetime in the app timezone (Puebla); empty keeps the post as a draft */
+    public string $publishedAt = '';
+
+    public function mount(?Post $post = null): void
+    {
+        if ($post?->exists) {
+            $this->post = $post;
+            $this->title = $post->title;
+            $this->slug = $post->slug;
+            $this->excerpt = (string) $post->excerpt;
+            $this->body = $post->body;
+            $this->categoryId = $post->post_category_id ? (string) $post->post_category_id : null;
+            $this->publishedAt = $post->published_at?->format('Y-m-d\TH:i') ?? '';
+        }
+    }
+
+    /**
+     * Keep the slug following the title until the post has been saved once, so published links never move.
+     */
+    public function updatedTitle(): void
+    {
+        if ($this->post === null) {
+            $this->slug = Str::slug($this->title);
+        }
+    }
+
+    public function publishNow(): void
+    {
+        $this->publishedAt = now()->format('Y-m-d\TH:i');
+        $this->save();
+    }
+
+    public function save(): void
+    {
+        $this->slug = Str::slug($this->slug ?: $this->title);
+
+        $validated = $this->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', Rule::unique('posts', 'slug')->ignore($this->post?->id)],
+            'excerpt' => ['nullable', 'string', 'max:300'],
+            'body' => ['required', 'string'],
+            'categoryId' => ['nullable', Rule::exists('post_categories', 'id')],
+            'publishedAt' => ['nullable', 'date'],
+        ]);
+
+        $attributes = [
+            'title' => $validated['title'],
+            'slug' => $validated['slug'],
+            'excerpt' => $validated['excerpt'] ?: null,
+            'body' => $validated['body'],
+            'post_category_id' => $validated['categoryId'] ?: null,
+            'published_at' => $validated['publishedAt'] ? Carbon::parse($validated['publishedAt']) : null,
+        ];
+
+        if ($this->post) {
+            $this->post->update($attributes);
+            $this->dispatch('post-saved');
+
+            return;
+        }
+
+        $post = Post::create($attributes);
+
+        $this->redirectRoute('posts.edit', $post, navigate: true);
+    }
+
+    public function render(): View
+    {
+        return view('livewire.blog.edit', [
+            'categories' => PostCategory::query()->orderBy('name')->get(),
+        ])->layout('components.layouts.app.main', ['title' => $this->post?->title ?? 'Nuevo post']);
+    }
+}

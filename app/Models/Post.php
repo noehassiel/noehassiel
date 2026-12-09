@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\PostFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
+
+class Post extends Model
+{
+    /** @use HasFactory<PostFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'post_category_id',
+        'title',
+        'slug',
+        'excerpt',
+        'body',
+        'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(PostCategory::class, 'post_category_id');
+    }
+
+    /**
+     * Posts the public can read: a publish date that has already arrived.
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null && $this->published_at->isPast();
+    }
+
+    /**
+     * The body is Markdown written only by the admin, so inline HTML (such as rel="sponsored" links) is kept.
+     */
+    public function html(): string
+    {
+        return Str::markdown($this->body, ['html_input' => 'allow', 'allow_unsafe_links' => false]);
+    }
+
+    public function readingMinutes(): int
+    {
+        return max(1, (int) ceil(str_word_count(strip_tags($this->body)) / 230));
+    }
+}

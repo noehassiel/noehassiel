@@ -201,6 +201,7 @@ return [
         'contact' => 'Contacto',
         'email' => 'Correo',
         'start' => 'Empezar un proyecto',
+        'writing' => 'Blog',
         'socials' => 'Redes',
         'ask' => '¿Tienes un proyecto en mente?',
         'invite' => 'Hagamos algo que valga la pena.',

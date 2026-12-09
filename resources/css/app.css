@@ -2,6 +2,7 @@
 @import 'tailwindcss';
 @import './cabinet-grotesk.css';
 @import './landing.css';
+@import './blog.css';
 @import './portal.css';
 @import './admin.css';
 @import './components/calendar/cell.css'; /* By Sheaf.dev */

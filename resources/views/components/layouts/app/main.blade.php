@@ -50,6 +50,16 @@
                             wire:navigate
                         />
                     </x-ui.navlist.group>
+
+                    <x-ui.navlist.group label="{{ __('Content') }}">
+                        <x-ui.navlist.item
+                            icon="pencil-square"
+                            :href="route('posts.index')"
+                            :active="request()->routeIs('posts.*', 'post-categories.*')"
+                            label="{{ __('Blog') }}"
+                            wire:navigate
+                        />
+                    </x-ui.navlist.group>
                 </x-ui.navlist>
 
                 <div class="mt-auto p-2">

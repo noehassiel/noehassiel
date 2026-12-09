@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\LinearWebhookController;
 use App\Http\Controllers\Os1Controller;
 use App\Http\Controllers\SpotifyController;
 use App\Http\Middleware\UseUserLocale;
+use App\Livewire\Blog\Categories as BlogCategories;
+use App\Livewire\Blog\Edit as BlogEdit;
+use App\Livewire\Blog\Index as BlogIndex;
 use App\Livewire\Client\Index as ClientIndex;
 use App\Livewire\Client\Show as ClientShow;
 use App\Livewire\Dashboard;
@@ -40,6 +44,12 @@ Route::namespace('App\Http\Controllers')->group(
         Route::get('/', 'FrontController@index')->name('home');
     }
 );
+
+Route::prefix('blog')->name('blog.')->controller(BlogController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('category/{category:slug}', 'category')->name('category');
+    Route::get('{post:slug}', 'show')->name('show');
+});
 
 Route::prefix('os1')->name('os1.')->group(function () {
     // Only replies cost money per request, so only they are rate limited; audio URLs are minted by replies or fixed
@@ -139,6 +149,11 @@ Route::middleware(['auth', 'can:access-admin', UseUserLocale::class])->group(fun
     Route::get('leads/{lead}', LeadShow::class)->name('leads.show');
 
     Route::get('projects/{project}', ProjectShow::class)->name('projects.show');
+
+    Route::get('posts', BlogIndex::class)->name('posts.index');
+    Route::get('posts/create', BlogEdit::class)->name('posts.create');
+    Route::get('posts/{post}/edit', BlogEdit::class)->name('posts.edit');
+    Route::get('post-categories', BlogCategories::class)->name('post-categories.index');
 
     Route::get('proposals', ProposalIndex::class)->name('proposals.index');
     Route::get('proposals/create', ProposalCreate::class)->name('proposals.create');

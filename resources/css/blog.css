@@ -1,0 +1,323 @@
+/*
+ * noehassiel blog — public writing pages, built on the landing's tokens.
+ */
+
+.blog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px var(--gutter);
+}
+
+.blog .brand {
+    color: var(--obsidian);
+}
+
+.blog-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 13px;
+}
+
+.blog-nav a:not(.button) {
+    color: var(--slate);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.blog-nav a:not(.button):hover,
+.blog-nav a[aria-current="page"] {
+    color: var(--obsidian);
+}
+
+@media (max-width: 600px) {
+    .blog-nav a:not(.button) {
+        display: none;
+    }
+}
+
+.blog-hero {
+    position: relative;
+    z-index: 2;
+    padding: clamp(48px, 8vw, 112px) 0 clamp(32px, 4vw, 56px);
+}
+
+.blog-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+    font-size: 13px;
+}
+
+.blog-categories a {
+    padding: 6px 14px;
+    border: 1px solid rgba(10, 10, 10, 0.14);
+    border-radius: 999px;
+    color: var(--slate);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.blog-categories a:hover {
+    border-color: var(--obsidian);
+    color: var(--obsidian);
+}
+
+.blog-categories a[aria-current="page"] {
+    border-color: var(--obsidian);
+    background: var(--obsidian);
+    color: var(--stone);
+}
+
+.blog-list-section,
+.blog-related {
+    position: relative;
+    z-index: 2;
+    padding-bottom: clamp(80px, 10vw, 140px);
+}
+
+.blog-hero .container,
+.blog-list-section .container,
+.blog-related .container {
+    max-width: 880px;
+}
+
+.blog-card {
+    padding: 32px 0;
+    border-top: 1px solid rgba(10, 10, 10, 0.1);
+}
+
+.blog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--slate);
+}
+
+.blog-meta a {
+    color: var(--ember);
+    text-decoration: none;
+}
+
+.blog-draft {
+    color: var(--ember);
+}
+
+.blog-card-title {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.blog-card-title a {
+    color: var(--obsidian);
+    text-decoration: none;
+}
+
+.blog-card-title a:hover {
+    color: var(--ember);
+}
+
+.blog-card-excerpt {
+    max-width: 62ch;
+    margin: 12px 0 0;
+    color: var(--slate);
+}
+
+.blog-empty {
+    padding: 48px 0;
+    color: var(--slate);
+}
+
+.blog-pagination {
+    margin-top: 32px;
+}
+
+/* Post */
+.blog-post {
+    position: relative;
+    z-index: 2;
+    padding: clamp(48px, 8vw, 112px) 0 clamp(64px, 8vw, 112px);
+}
+
+.blog-post-header,
+.blog-prose {
+    max-width: 760px;
+}
+
+.blog-post-title {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 60px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+.blog-byline {
+    margin: 32px 0 0;
+    padding-bottom: 32px;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+    font-size: 12px;
+    color: var(--slate);
+}
+
+.blog-prose {
+    padding-top: 40px;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--charcoal);
+}
+
+.blog-prose > * + * {
+    margin-top: 1.25em;
+}
+
+.blog-prose h2 {
+    margin-top: 2.2em;
+    font-size: clamp(24px, 2.6vw, 30px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--obsidian);
+}
+
+.blog-prose h3 {
+    margin-top: 1.8em;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--obsidian);
+}
+
+.blog-prose a {
+    color: var(--obsidian);
+    text-decoration: underline;
+    text-decoration-color: var(--ember);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+}
+
+.blog-prose a:hover {
+    color: var(--ember);
+}
+
+.blog-prose ul,
+.blog-prose ol {
+    padding-left: 1.25em;
+}
+
+.blog-prose ul {
+    list-style: disc;
+}
+
+.blog-prose ol {
+    list-style: decimal;
+}
+
+.blog-prose li + li {
+    margin-top: 0.4em;
+}
+
+.blog-prose li::marker {
+    color: var(--ember);
+}
+
+.blog-prose strong {
+    color: var(--obsidian);
+}
+
+.blog-prose blockquote {
+    margin-left: 0;
+    padding-left: 20px;
+    border-left: 2px solid var(--brass);
+    color: var(--slate);
+}
+
+.blog-prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--sand);
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+}
+
+.blog-prose pre {
+    overflow-x: auto;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--obsidian);
+    color: var(--stone);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.blog-prose table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    font-size: 15px;
+    border-collapse: collapse;
+}
+
+.blog-prose th,
+.blog-prose td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.1);
+    text-align: left;
+    vertical-align: top;
+}
+
+.blog-prose th {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--slate);
+}
+
+.blog-prose hr {
+    margin: 3em 0;
+    border: 0;
+    border-top: 1px solid rgba(10, 10, 10, 0.1);
+}
+
+.blog-footer {
+    position: relative;
+    z-index: 2;
+    padding: 64px 0 48px;
+    background: var(--obsidian);
+    color: var(--stone);
+}
+
+.blog-footer-ask {
+    margin: 0 0 48px;
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.blog-footer-ask a {
+    color: var(--ember);
+}
+
+.blog-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    font-size: 12px;
+    color: var(--silver);
+}
+
+.blog-footer-meta p {
+    margin: 0;
+}

@@ -295,6 +295,7 @@
                     <ul>
                         <li><a href="mailto:{{ $publicEmail }}"><x-t key="footer.email" /></a></li>
                         <li><a href="#contact"><x-t key="footer.start" /></a></li>
+                        <li><a href="{{ route('blog.index') }}"><x-t key="footer.writing" /></a></li>
                     </ul>
                 </nav>
 
