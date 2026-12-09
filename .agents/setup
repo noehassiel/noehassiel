@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares a fresh Amp orb (Debian 12) with PHP 8.4, Composer, and this app's dependencies.
+# Prepares a fresh Amp orb (Debian 12 or 13) with PHP 8.4, Composer, and this app's dependencies.
 # Must stay idempotent: Amp reruns it on top of stale snapshots.
 set -euo pipefail
 
@@ -56,19 +56,22 @@ install_cloud_cli() {
     mkdir -p "$CLOUD_CLI_DIR"
     composer require --working-dir="$CLOUD_CLI_DIR" --no-interaction --no-progress --prefer-dist laravel/cloud-cli
   fi
-  # The CLI reads LARAVEL_CLOUD_TOKEN; Amp stores the secret as LARAVEL_CLOUD_API_TOKEN.
+  # The CLI reads LARAVEL_CLOUD_TOKEN; this project stores its noe-bandala token as LARAVEL_CLOUD_API_TOKEN.
+  # The project secret wins: a LARAVEL_CLOUD_TOKEN from account-wide settings belongs to another org (ClaugerUSA).
   # Map it per call, because exports from this script never reach thread shells.
   sudo tee /usr/local/bin/cloud >/dev/null <<EOF
 #!/usr/bin/env bash
-export LARAVEL_CLOUD_TOKEN="\${LARAVEL_CLOUD_TOKEN:-\${LARAVEL_CLOUD_API_TOKEN:-}}"
+export LARAVEL_CLOUD_TOKEN="\${LARAVEL_CLOUD_API_TOKEN:-\${LARAVEL_CLOUD_TOKEN:-}}"
 exec "$CLOUD_CLI_DIR/vendor/bin/cloud" "\$@"
 EOF
   sudo chmod +x /usr/local/bin/cloud
   cloud --version
   # Default this repo to https://cloud.laravel.com/noe-bandala/noehassiel/master.
   # .cloud/ is gitignored, so each orb writes it; skip when the token isn't available.
+  # A token for the wrong org only costs this default, not the rest of the setup.
   if [ ! -f .cloud/config.json ] && [ -n "${LARAVEL_CLOUD_API_TOKEN:-}${LARAVEL_CLOUD_TOKEN:-}" ]; then
-    cloud repo:config noehassiel --organization=noe-bandala -n
+    cloud repo:config noehassiel --organization=noe-bandala -n \
+      || echo "    Skipped the Cloud CLI default: the token can't reach the noe-bandala organization." >&2
   fi
 }
 
